@@ -32,6 +32,30 @@
 
 
 
+
+  2.0.4.4
+
+    ~ checksum now logs to your log folder during hash upgrade, rather than the
+      "working directory", which can be problematic in practice.
+
+    ~ When open_log_folder=true, the log folder now opens after an upgrade too.
+
+    * Fixed a typo in the language translation files, which also neatly is the
+      message about this logging.
+      
+      If you want the updated translation, delete your current language file(s)
+      and checksum will recreate them afresh.
+      
+
+
+
+    simple checksum 2.0.1
+
+      + simple checksum now recognizes the "sha256:" prefix that GitHub and
+        other sites use to prefix their copied SHA256 hashes, for some reason.
+
+
+
     2.0.4.2
 
     * Fixed backwards indentation in certain foreign language logs.

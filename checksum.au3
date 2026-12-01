@@ -1,5 +1,5 @@
-#AutoIt3Wrapper_Res_Fileversion=2.0.4.2
-global const $VERSION = "2.0.4.2"
+#AutoIt3Wrapper_Res_Fileversion=2.0.4.4
+global const $VERSION = "2.0.4.4"
 
 ;
 ; checksum
@@ -181,7 +181,7 @@ global $ini_array = IniReadSection($ini_path, $app_name)
 
 
 ;
-; Language translations..									B:\Test\INVALID.hash		cro B:\		vro B:\
+; Language translations..
 
 func __________________LOAD_LANGUAGES()
 endfunc
@@ -754,6 +754,7 @@ OutputPrefs()
 ; Legacy hash upgrade..
 global $upgrade_final_msg = ""
 global $upgrade_log = ""
+global $upgrade_log_file_path = ""
 global $upgrade_all_hashes, $upgrade_log_all
 debug("#include \Includes\HashUpgrade.au3", @ScriptLineNumber, 3)
 #include "Includes\HashUpgrade.au3"
@@ -1131,7 +1132,7 @@ func Gatherswitches()
 		debug("$check_upgrade_log_all =>" & Human($check_upgrade_log_all) & "<=", @ScriptLineNumber, 5)
 		if $check_upgrade_log_all == -1 then
 			$my_msg = _T("Log ALL hash upgrade operations?")
-			$full_text = _T("If there any issues during the upgrade, checksum will log details to the working direcory. \n\nIf you prefer, you can log ALL details.")
+			$full_text = _T("If there any issues during the upgrade, checksum will log details to the log folder. \n\nIf you prefer, you can log ALL details.")
 			local $ask_upgrade_log_all = MsgBox($MB_YESNOCANCEL + $MB_ICONWARNING + $MB_TOPMOST, $my_msg, _L($full_text) & @LF & @LF & $my_msg)
 			switch $ask_upgrade_log_all
 				case $IDYES
@@ -3450,7 +3451,18 @@ func DoFinalReportDialog()
 		endif
 
 		if $upgrade_log <> "" then
-			local $upgrade_log_handle = OpenFileHandle("checksum-hash-upgrade.log", $FO_APPEND)
+			local $upgrade_log_name = "checksum-hash-upgrade.log"
+			local $upgrade_log_dir = $log_folder
+			if $upgrade_log_dir <> "" and StringRight($upgrade_log_dir, 1) <> "\" then $upgrade_log_dir &= "\"
+			if $upgrade_log_dir = "" then
+				$upgrade_log_file_path = $log_parent & $upgrade_log_name
+			else
+				$upgrade_log_file_path = $upgrade_log_dir & $upgrade_log_name
+				if $log_path_type = "relative" and not StringInStr($upgrade_log_dir, @ScriptDir) then
+					$upgrade_log_file_path = $log_parent & $upgrade_log_dir & $upgrade_log_name
+				endif
+			endif
+			local $upgrade_log_handle = OpenFileHandle($upgrade_log_file_path, $FO_APPEND + $FO_CREATEPATH + $utf8_file_mode_flag)
 			_LFN_FileWrite($upgrade_log_handle,  "checksum hash upgrade:" & $LF & $upgrade_log & $LF & $LF)
 			FileClose($upgrade_log_handle)
 		endif
@@ -3705,7 +3717,14 @@ func DoFinalReportDialog()
 	debug("log_path =>" & $log_file_path & "<=", @ScriptLineNumber, 6)
 
 	if $open_log_folder = $ON then
-		if $log_to_file = $ON and $log_file_handle then
+		if $operation_mode = "upgrade" and $upgrade_log_file_path <> "" and _LFN_FileExists($upgrade_log_file_path) then
+			local $upgrade_log_parent = GetLongParentDir($upgrade_log_file_path)
+			if not WinExists(StripLongPathPrefix($upgrade_log_parent)) then
+				Run("Explorer.exe " & $upgrade_log_parent)
+			else
+				WinActivate($upgrade_log_parent)
+			endif
+		elseif $log_to_file = $ON and $log_file_handle then
 			if not WinExists(StripLongPathPrefix(GetLongParentDir($log_file_path))) then
 				Run("Explorer.exe " & GetLongParentDir($log_file_path))
 			else
@@ -7288,7 +7307,7 @@ endfunc
 ; If you want your binary NOW, set this to N
 #AutoIt3Wrapper_Run_Au3Stripper=Y
 
-; See the notes above debug() (in cel.au3) for what /rsln does.
+; See the notes above debug() (in corzShared.au3) for what /rsln does.
 ; #Au3Stripper_Parameters=/StripOnly /rsln
 
 ; Like calling the wrapper with /debug, which we do anyway. This is handy, though ..
