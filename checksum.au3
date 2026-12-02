@@ -1,5 +1,5 @@
-#AutoIt3Wrapper_Res_Fileversion=2.0.4.4
-global const $VERSION = "2.0.4.4"
+#AutoIt3Wrapper_Res_Fileversion=2.0.4.5
+global const $VERSION = "2.0.4.5"
 
 ;
 ; checksum

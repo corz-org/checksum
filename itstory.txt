@@ -32,6 +32,12 @@
 
 
 
+  2.0.4.5
+
+    * Fixed a potential issue with the setup app during uninstall; under certain
+      circumstances (corrupt registry entries) it could delete files.
+
+
 
   2.0.4.4
 
@@ -42,10 +48,10 @@
 
     * Fixed a typo in the language translation files, which also neatly is the
       message about this logging.
-      
+
       If you want the updated translation, delete your current language file(s)
       and checksum will recreate them afresh.
-      
+
 
 
 
